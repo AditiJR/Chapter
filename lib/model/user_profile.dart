@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:cloud_firestore/cloud_firestore.dart' show Blob;
+
 import 'app_user.dart';
 
 /// Public profile stored at `users/{uid}`; other users can read it.
@@ -7,12 +11,16 @@ class UserProfile {
     required this.displayName,
     required this.username,
     this.bio = '',
+    this.photo,
   });
 
   final String uid;
   final String displayName;
   final String username;
   final String bio;
+
+  /// Small JPEG of the user's display photo, if they set one.
+  final Uint8List? photo;
 
   String get handle => '@$username';
 
@@ -33,6 +41,7 @@ class UserProfile {
       displayName: name,
       username: (data['username'] as String?) ?? name.toLowerCase(),
       bio: (data['bio'] as String?) ?? '',
+      photo: (data['photo'] as Blob?)?.bytes,
     );
   }
 
@@ -48,5 +57,6 @@ class UserProfile {
         displayName: displayName ?? this.displayName,
         username: username ?? this.username,
         bio: bio ?? this.bio,
+        photo: photo,
       );
 }

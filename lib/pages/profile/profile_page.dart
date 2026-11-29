@@ -16,6 +16,7 @@ import '../../theme/theme.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/chapter_button.dart';
 import '../../widgets/circle_icon_button.dart';
+import '../../widgets/profile_photo.dart';
 import '../../widgets/section_header.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -44,27 +45,6 @@ class ProfilePage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Center(
-              child: Container(
-                width: 96,
-                height: 96,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: ChapterColors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  user?.initial ?? '?',
-                  style: ChapterText.lora(
-                    26,
-                    34,
-                    FontWeight.w600,
-                    color: ChapterColors.onPrimaryContainer,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
             StreamBuilder<UserProfile?>(
               stream: user == null
                   ? null
@@ -77,6 +57,11 @@ class ProfilePage extends StatelessWidget {
                 final handle = profile?.handle ?? user?.handle ?? '';
                 return Column(
                   children: [
+                    ProfilePhoto(
+                      initial: profile?.initial ?? user?.initial ?? '?',
+                      photo: profile?.photo,
+                    ),
+                    const SizedBox(height: 6),
                     Text(name, style: ChapterText.headlineMedium),
                     const SizedBox(height: 6),
                     Text(

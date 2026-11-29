@@ -15,6 +15,9 @@ abstract class UserRepository {
   Stream<UserProfile?> watchProfile(String uid);
   Future<void> updateProfile(UserProfile profile);
 
+  /// Sets the display photo (a small JPEG), or removes it when [bytes] is null.
+  Future<void> setPhoto(String uid, Uint8List? bytes);
+
   /// Records this device's FCM installation ID so the push function can reach it.
   Future<void> saveDevice(String uid, String installationId);
   Future<void> removeDevice(String uid, String installationId);
@@ -64,8 +67,15 @@ class FirestoreUserRepository extends UserRepository {
       _doc(profile.uid).set(profile.toMap(), SetOptions(merge: true));
 
   @override
-  Future<void> saveDevice(String uid, String installationId) =>
-      _doc(uid).collection('devices').doc(installationId).set({
+  Future<void> setPhoto(String uid, Uint8List? bytes) => _doc(uid).set({
+    'photo': bytes == null ? FieldValue.delete() : Blob(bytes),
+  }, SetOptions(merge: true));
+
+  @override
+  Future<void> saveDevice(String uid, String installationId) => _doc(uid)
+      .collection('devices')
+      .doc(installationId)
+      .set({
         'platform': defaultTargetPlatform.name,
         'updatedAt': FieldValue.serverTimestamp(),
       });

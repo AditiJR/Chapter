@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../blocs/authentication/authentication_bloc.dart';
 import '../../model/user_profile.dart';
@@ -11,6 +14,7 @@ import '../../utilities/guarded.dart';
 import '../../widgets/chapter_button.dart';
 import '../../widgets/chapter_text_field.dart';
 import '../../widgets/chapter_top_bar.dart';
+import '../../widgets/profile_photo.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -25,8 +29,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _bio = TextEditingController();
 
   UserProfile? _profile;
+  Uint8List? _photo;
   bool _loading = true;
   bool _saving = false;
+  bool _photoBusy = false;
 
   @override
   void initState() {
@@ -43,10 +49,45 @@ class _EditProfilePageState extends State<EditProfilePage> {
     profile ??= UserProfile.fromUser(user);
     if (!mounted) return;
     _profile = profile;
+    _photo = profile.photo;
     _name.text = profile.displayName;
     _username.text = profile.username;
     _bio.text = profile.bio;
     setState(() => _loading = false);
+  }
+
+  /// Opens Android's photo picker (it hands the app only the chosen photo, so
+  /// no gallery permission is needed) and saves a small copy as the photo.
+  Future<void> _pickPhoto() async {
+    if (_photoBusy) return;
+    final users = context.read<UserRepository>();
+    final uid = context.read<AuthenticationBloc>().user!.uid;
+    setState(() => _photoBusy = true);
+    await guarded(context, () async {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 320,
+        maxHeight: 320,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (mounted) setState(() => _photo = bytes);
+      await users.setPhoto(uid, bytes);
+    });
+    if (mounted) setState(() => _photoBusy = false);
+  }
+
+  Future<void> _removePhoto() async {
+    if (_photoBusy) return;
+    final users = context.read<UserRepository>();
+    final uid = context.read<AuthenticationBloc>().user!.uid;
+    setState(() {
+      _photoBusy = true;
+      _photo = null;
+    });
+    await guarded(context, () => users.setPhoto(uid, null));
+    if (mounted) setState(() => _photoBusy = false);
   }
 
   Future<void> _save() async {
@@ -105,23 +146,62 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                       child: Column(
                         children: [
-                          Container(
-                            width: 96,
-                            height: 96,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: ChapterColors.primaryContainer,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              _profile?.initial ?? '?',
-                              style: ChapterText.lora(
-                                26,
-                                34,
-                                FontWeight.w600,
-                                color: ChapterColors.onPrimaryContainer,
+                          GestureDetector(
+                            onTap: _photoBusy ? null : _pickPhoto,
+                            child: SizedBox(
+                              width: 96,
+                              height: 96,
+                              child: Stack(
+                                children: [
+                                  ProfilePhoto(
+                                    initial: _profile?.initial ?? '?',
+                                    photo: _photo,
+                                  ),
+                                  Positioned(
+                                    right: 0,
+                                    bottom: 0,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: const BoxDecoration(
+                                        color: ChapterColors.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: _photoBusy
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: ChapterColors.onPrimary,
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.photo_camera,
+                                              size: 16,
+                                              color: ChapterColors.onPrimary,
+                                            ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              TextButton(
+                                onPressed: _photoBusy ? null : _pickPhoto,
+                                child: Text(
+                                  _photo == null ? 'Add photo' : 'Change photo',
+                                ),
+                              ),
+                              if (_photo != null)
+                                TextButton(
+                                  onPressed: _photoBusy ? null : _removePhoto,
+                                  child: const Text('Remove'),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: 22),
                           ChapterTextField(

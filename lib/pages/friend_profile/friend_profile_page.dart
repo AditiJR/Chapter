@@ -60,7 +60,11 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
                 ],
               );
             }
-            return _Body(profile: profile, myUid: me.uid, myName: me.displayName);
+            return _Body(
+              profile: profile,
+              myUid: me.uid,
+              myName: me.displayName,
+            );
           },
         ),
       ),
@@ -92,7 +96,11 @@ class _Body extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
               Center(
-                child: ChapterAvatar(tone: toneFor(profile.uid), size: 88),
+                child: ChapterAvatar(
+                  tone: toneFor(profile.uid),
+                  size: 88,
+                  photo: profile.photo,
+                ),
               ),
               const SizedBox(height: 8),
               Center(

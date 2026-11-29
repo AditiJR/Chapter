@@ -63,9 +63,10 @@ Future<void> showNewMessageSheet(BuildContext context) {
                   children: [
                     for (final p in people)
                       ListTile(
-                        leading: const ChapterAvatar(
+                        leading: ChapterAvatar(
                           tone: AvatarTone.peach,
                           size: 52,
+                          photo: p.photo,
                         ),
                         title: Text(
                           p.displayName,

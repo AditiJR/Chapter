@@ -28,7 +28,11 @@ class UserRow extends StatelessWidget {
         height: 64,
         child: Row(
           children: [
-            ChapterAvatar(tone: toneFor(profile.uid), size: 44),
+            ChapterAvatar(
+              tone: toneFor(profile.uid),
+              size: 44,
+              photo: profile.photo,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
