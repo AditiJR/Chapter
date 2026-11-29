@@ -122,7 +122,11 @@ class _EditTagsSheetState extends State<_EditTagsSheet> {
         const SizedBox(height: 8),
         ChapterButton(
           label: 'Save tags',
-          onPressed: () => Navigator.of(context).pop(_tags),
+          onPressed: () {
+            // A tag that was typed but not confirmed with Enter still counts.
+            _add(_input.text);
+            Navigator.of(context).pop(_tags);
+          },
         ),
       ],
     );
