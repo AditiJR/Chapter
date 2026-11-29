@@ -8,6 +8,7 @@ class BookCover extends StatelessWidget {
   const BookCover({
     super.key,
     required this.color,
+    this.imageUrl,
     this.title,
     this.author,
     this.width = 96,
@@ -15,6 +16,9 @@ class BookCover extends StatelessWidget {
   });
 
   final Color color;
+
+  /// Cover image. The colored cover shows until it loads, or if it fails.
+  final String? imageUrl;
   final String? title;
   final String? author;
   final double width;
@@ -62,6 +66,21 @@ class BookCover extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+            ),
+          if (imageUrl != null)
+            Positioned.fill(
+              child: Image.network(
+                imageUrl!,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
+                  opacity: sync || frame != null ? 1 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: child,
+                ),
+                errorBuilder: (context, error, stack) =>
+                    const SizedBox.shrink(),
               ),
             ),
           Positioned(

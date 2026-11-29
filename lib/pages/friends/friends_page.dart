@@ -334,7 +334,12 @@ class _ActivityCard extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  BookCover(color: item.coverColor, width: 56, height: 84),
+                  BookCover(
+                    color: item.coverColor,
+                    imageUrl: item.coverUrl,
+                    width: 56,
+                    height: 84,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

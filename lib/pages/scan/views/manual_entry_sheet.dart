@@ -127,7 +127,12 @@ class _ManualEntrySheetState extends State<_ManualEntrySheet> {
       children: [
         for (final b in results)
           ListTile(
-            leading: BookCover(color: b.coverColor, width: 40, height: 58),
+            leading: BookCover(
+              color: b.coverColor,
+              imageUrl: b.coverUrl,
+              width: 40,
+              height: 58,
+            ),
             title: Text(
               b.title,
               maxLines: 2,

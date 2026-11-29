@@ -209,6 +209,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                     Center(
                       child: BookCover(
                         color: book.coverColor,
+                        imageUrl: book.coverUrl,
                         title: book.title,
                         author: book.author,
                         width: 132,

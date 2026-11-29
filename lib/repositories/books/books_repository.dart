@@ -139,6 +139,14 @@ class GoogleBooksRepository implements BooksRepository {
       if (isbn != null) break;
     }
 
+    // Google Books gives http links; Android blocks plain http, and the
+    // curled-page effect is not wanted.
+    final images = info['imageLinks'] as Map<String, dynamic>?;
+    final coverUrl = ((images?['thumbnail'] ?? images?['smallThumbnail'])
+            as String?)
+        ?.replaceFirst('http://', 'https://')
+        .replaceAll('&edge=curl', '');
+
     final categories =
         (info['categories'] as List?)?.cast<String>() ?? const [];
     final tags = <String>{
@@ -152,6 +160,7 @@ class GoogleBooksRepository implements BooksRepository {
       author: authors.isEmpty ? 'Unknown author' : authors.join(', '),
       coverColor:
           _coverPalette[(id ?? title).hashCode.abs() % _coverPalette.length],
+      coverUrl: coverUrl,
       status: ReadingStatus.toBeRead,
       year: (published != null && published.length >= 4)
           ? int.tryParse(published.substring(0, 4))

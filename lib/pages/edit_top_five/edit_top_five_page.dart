@@ -112,6 +112,7 @@ class _EditTopFivePageState extends State<EditTopFivePage> {
                           children: [
                             BookCover(
                               color: book.coverColor,
+                              imageUrl: book.coverUrl,
                               width: 40,
                               height: 60,
                             ),
@@ -219,7 +220,12 @@ class _FilledSlot extends StatelessWidget {
         children: [
           _Rank(rank: rank),
           const SizedBox(width: 12),
-          BookCover(color: book.coverColor, width: 40, height: 60),
+          BookCover(
+            color: book.coverColor,
+            imageUrl: book.coverUrl,
+            width: 40,
+            height: 60,
+          ),
           const SizedBox(width: 12),
           Expanded(child: _BookText(book: book)),
           GestureDetector(

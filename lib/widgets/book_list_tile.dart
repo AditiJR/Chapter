@@ -22,7 +22,12 @@ class BookListTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            BookCover(color: book.coverColor, width: 56, height: 84),
+            BookCover(
+              color: book.coverColor,
+              imageUrl: book.coverUrl,
+              width: 56,
+              height: 84,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

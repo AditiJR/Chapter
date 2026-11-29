@@ -121,4 +121,49 @@ void main() {
     );
     expect(repo.findByIsbn('12345'), throwsA(isA<BooksException>()));
   });
+
+  test('popular queries fiction and keeps the first authored books', () async {
+    late Uri requested;
+    Map<String, dynamic> item(
+      String id,
+      String title, {
+      List<String>? authors,
+    }) => {
+      'id': id,
+      'volumeInfo': {'title': title, 'authors': ?authors},
+    };
+    final repo = GoogleBooksRepository(
+      apiKey: '',
+      client: MockClient((request) async {
+        requested = request.url;
+        return http.Response(
+          jsonEncode({
+            'items': [
+              item('1', 'No Author'),
+              item('2', 'Circe', authors: ['Madeline Miller']),
+              item('3', 'Piranesi', authors: ['Susanna Clarke']),
+              item('4', 'Dune', authors: ['Frank Herbert']),
+              item('5', 'Emma', authors: ['Jane Austen']),
+            ],
+          }),
+          200,
+        );
+      }),
+    );
+
+    final results = await repo.popular();
+
+    expect(requested.queryParameters['q'], 'subject:fiction');
+    expect(results.map((b) => b.title), ['Circe', 'Piranesi', 'Dune']);
+    expect(await repo.popular(count: 1), hasLength(1));
+  });
+
+  test('popular surfaces request failures as BooksException', () async {
+    final repo = GoogleBooksRepository(
+      apiKey: '',
+      client: MockClient((_) async => http.Response('', 500)),
+    );
+
+    expect(repo.popular(), throwsA(isA<BooksException>()));
+  });
 }

@@ -144,6 +144,7 @@ class ProfilePage extends StatelessWidget {
                               child: LayoutBuilder(
                                 builder: (context, c) => BookCover(
                                   color: topFive[i].coverColor,
+                                  imageUrl: topFive[i].coverUrl,
                                   width: c.maxWidth,
                                   height: c.maxHeight,
                                 ),

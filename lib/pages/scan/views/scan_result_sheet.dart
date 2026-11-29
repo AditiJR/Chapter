@@ -62,6 +62,7 @@ class _ScanResultSheetState extends State<_ScanResultSheet> {
           children: [
             BookCover(
               color: widget.book.coverColor,
+              imageUrl: widget.book.coverUrl,
               title: widget.book.title,
               author: widget.book.author,
               width: 84,

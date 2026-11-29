@@ -162,6 +162,7 @@ class FirestoreSocialRepository extends SocialRepository {
                     bookTitle: (d['title'] as String?) ?? 'Untitled',
                     bookAuthor: (d['author'] as String?) ?? '',
                     coverColor: Color((d['coverColor'] as int?) ?? 0xff7b2d3b),
+                    coverUrl: d['coverUrl'] as String?,
                     shelfId: (d['shelfId'] as String?) ?? '',
                     at: (d['addedAt'] as Timestamp?)?.toDate(),
                   ),

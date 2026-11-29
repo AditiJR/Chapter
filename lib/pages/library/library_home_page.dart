@@ -260,6 +260,7 @@ class _CurrentlyReadingCard extends StatelessWidget {
             children: [
               BookCover(
                 color: book.coverColor,
+                imageUrl: book.coverUrl,
                 title: book.title,
                 author: shortAuthor(book.author),
                 width: 88,

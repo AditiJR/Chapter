@@ -108,10 +108,12 @@ class _SearchViewState extends State<_SearchView> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            if (!searching) ...[
-              Text('Search', style: ChapterText.headlineMedium),
-              const SizedBox(height: 14),
-            ],
+            // These two stay in the list when searching, so the search bar
+            // keeps its position and its focus (and the keyboard stays open).
+            searching
+                ? const SizedBox.shrink()
+                : Text('Search', style: ChapterText.headlineMedium),
+            SizedBox(height: searching ? 0 : 14),
             _SearchBar(
               controller: _controller,
               onChanged: _onChanged,
@@ -254,6 +256,7 @@ class _Discover extends StatelessWidget {
                   onTap: () => onTapBook(popular[i]),
                   child: BookCover(
                     color: popular[i].coverColor,
+                    imageUrl: popular[i].coverUrl,
                     title: popular[i].title,
                     author: popular[i].author,
                   ),

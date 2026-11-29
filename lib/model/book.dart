@@ -27,6 +27,9 @@ class Book {
   final String title;
   final String author;
   final Color coverColor;
+
+  /// Cover image from Google Books, when it has one.
+  final String? coverUrl;
   final ReadingStatus status;
 
   /// Shelf the book is on. Null for books that are not in the library.
@@ -46,6 +49,7 @@ class Book {
     required this.title,
     required this.author,
     required this.coverColor,
+    this.coverUrl,
     required this.status,
     this.shelfId,
     this.addedAt,
@@ -71,6 +75,7 @@ class Book {
       title: title,
       author: author,
       coverColor: coverColor,
+      coverUrl: coverUrl,
       status: status ?? this.status,
       shelfId: shelfId ?? this.shelfId,
       addedAt: addedAt,

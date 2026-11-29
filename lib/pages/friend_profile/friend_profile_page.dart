@@ -232,6 +232,7 @@ class _TopFive extends StatelessWidget {
                         ? LayoutBuilder(
                             builder: (context, c) => BookCover(
                               color: top[i].coverColor,
+                              imageUrl: top[i].coverUrl,
                               width: c.maxWidth,
                               height: c.maxHeight,
                             ),

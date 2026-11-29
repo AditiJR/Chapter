@@ -53,6 +53,7 @@ class ActivityItem {
     required this.bookTitle,
     required this.bookAuthor,
     required this.coverColor,
+    this.coverUrl,
     required this.shelfId,
     required this.at,
   });
@@ -62,6 +63,7 @@ class ActivityItem {
   final String bookTitle;
   final String bookAuthor;
   final Color coverColor;
+  final String? coverUrl;
   final String shelfId;
   final DateTime? at;
 
