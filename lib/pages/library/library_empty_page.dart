@@ -7,9 +7,13 @@ import '../../blocs/authentication/authentication_bloc.dart';
 import '../../navigation/my_navigator_route.dart';
 import '../../theme/theme.dart';
 import '../../widgets/chapter_button.dart';
+import '../../widgets/notification_bell.dart';
 
 class LibraryEmptyPage extends StatelessWidget {
-  const LibraryEmptyPage({super.key});
+  const LibraryEmptyPage({super.key, this.unread = 0});
+
+  /// Unread notifications shown on the bell.
+  final int unread;
 
   @override
   Widget build(BuildContext context) {
@@ -19,18 +23,22 @@ class LibraryEmptyPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome, ${context.read<AuthenticationBloc>().user?.firstName ?? ''}',
-                      style: ChapterText.bodyMedium,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Welcome, ${context.read<AuthenticationBloc>().user?.firstName ?? ''}',
+                          style: ChapterText.bodyMedium,
+                        ),
+                        Text('Your library', style: ChapterText.headlineMedium),
+                      ],
                     ),
-                    Text('Your library', style: ChapterText.headlineMedium),
-                  ],
-                ),
+                  ),
+                  NotificationBell(unread: unread),
+                ],
               ),
               const SizedBox(height: 46),
               const _EmptyShelfIllustration(),

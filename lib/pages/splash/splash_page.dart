@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -57,64 +58,67 @@ class _SplashPageState extends State<SplashPage> {
   Widget build(BuildContext context) {
     const duration = Duration(milliseconds: 600);
     final large = _stage >= 1;
-    return Scaffold(
-      backgroundColor: ChapterColors.primary,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: duration,
-              curve: Curves.easeOut,
-              width: large ? 96 : 56,
-              height: large ? 96 : 56,
-              decoration: BoxDecoration(
-                color: ChapterColors.onPrimary,
-                borderRadius: BorderRadius.circular(large ? 24 : 14),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: ChapterColors.primary,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: duration,
+                curve: Curves.easeOut,
+                width: large ? 96 : 56,
+                height: large ? 96 : 56,
+                decoration: BoxDecoration(
+                  color: ChapterColors.onPrimary,
+                  borderRadius: BorderRadius.circular(large ? 24 : 14),
+                ),
+                child: Center(
+                  child: large
+                      ? SvgPicture.asset(
+                          'assets/icons/logo_book_large.svg',
+                          width: 48,
+                          height: 48,
+                        )
+                      : SvgPicture.asset(
+                          'assets/icons/logo_book.svg',
+                          width: 28,
+                          height: 28,
+                        ),
+                ),
               ),
-              child: Center(
-                child: large
-                    ? SvgPicture.asset(
-                        'assets/icons/logo_book_large.svg',
-                        width: 48,
-                        height: 48,
-                      )
-                    : SvgPicture.asset(
-                        'assets/icons/logo_book.svg',
-                        width: 28,
-                        height: 28,
-                      ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            AnimatedOpacity(
-              opacity: _stage >= 2 ? 1 : 0,
-              duration: duration,
-              child: Column(
-                children: [
-                  Text(
-                    'Chapter',
-                    style: ChapterText.lora(
-                      44,
-                      52,
-                      FontWeight.w700,
-                      color: ChapterColors.onPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Opacity(
-                    opacity: 0.85,
-                    child: Text(
-                      'Log every page. Shelf every story.',
-                      style: ChapterText.bodyLarge.copyWith(
+              const SizedBox(height: 24),
+              AnimatedOpacity(
+                opacity: _stage >= 2 ? 1 : 0,
+                duration: duration,
+                child: Column(
+                  children: [
+                    Text(
+                      'Chapter',
+                      style: ChapterText.lora(
+                        44,
+                        52,
+                        FontWeight.w700,
                         color: ChapterColors.onPrimary,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Opacity(
+                      opacity: 0.85,
+                      child: Text(
+                        'Log every page. Shelf every story.',
+                        style: ChapterText.bodyLarge.copyWith(
+                          color: ChapterColors.onPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -16,7 +16,7 @@ import '../../theme/theme.dart';
 import '../../utilities/guarded.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/book_list_tile.dart';
-import '../../widgets/circle_icon_button.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/push_banner.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/shelf_card.dart';
@@ -102,7 +102,7 @@ class _LibraryHomePageState extends State<LibraryHomePage> {
           ),
         ),
       ),
-      LibraryLoaded() when state.isEmpty => const LibraryEmptyPage(),
+      LibraryLoaded() when state.isEmpty => LibraryEmptyPage(unread: _unread),
       LibraryLoaded() => _buildLoaded(context, state),
     };
   }
@@ -136,15 +136,7 @@ class _LibraryHomePageState extends State<LibraryHomePage> {
                         ],
                       ),
                     ),
-                    Badge(
-                      isLabelVisible: _unread > 0,
-                      label: Text('$_unread'),
-                      child: CircleIconButton(
-                        icon: 'assets/icons/bell.svg',
-                        onTap: () =>
-                            context.push(MyNavigatorRoute.notifications.path),
-                      ),
-                    ),
+                    NotificationBell(unread: _unread),
                   ],
                 ),
                 if (reading != null) ...[
