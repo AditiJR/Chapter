@@ -11,7 +11,7 @@ A book logging app built in Flutter, implemented from the "Chapter - Book loggin
 - **Messaging:** real-time in-app chat between signed-in users, stored in Firestore.
 - **Friends:** find readers, follow and unfollow, an activity feed of books the people you follow shelved, and live reader profiles (Top 5, shelves, follower counts). Stored in Firestore.
 - **Notifications:** new followers and new messages arrive in the Notifications screen and as an in-app banner while the app is open, with an unread badge on the bell.
-- **Push notifications:** Firebase Cloud Messaging (Android). Messages from the Firebase console arrive as pushes; the app does not send pushes itself, since that needs a server (Cloud Functions).
+- **Push notifications:** Firebase Cloud Messaging (Android). A Cloud Function (`functions/index.js`) sends a push to the recipient's devices whenever a new-follower or new-message notification is written. Messages from the Firebase console also arrive as pushes.
 - **Profile:** edit your name, username and bio, which are saved to Firestore.
 
 ## Tech
@@ -38,6 +38,7 @@ lib/
   services/       notification service
   theme/          colors and text styles from the Figma tokens
   widgets/        shared components
+functions/        Cloud Function that sends push notifications
 assets/
   icons/  illustrations/  avatars/   SVGs downloaded from Figma
 ```
@@ -58,7 +59,14 @@ flutter pub get
 2. Download `google-services.json` into `android/app/`.
 3. Enable **Authentication** with the **Email/Password** and **Google** sign-in methods.
 4. Create a **Cloud Firestore** database and publish the rules in `firestore.rules`, for example with `firebase deploy --only firestore:rules`.
-5. Cloud Messaging needs no extra setup. To try a push, send a test message from Firebase console → Messaging to the device's registration token.
+5. Deploy the push Cloud Function (needs the Blaze plan and Node 22):
+
+```bash
+cd functions && npm install && cd ..
+firebase deploy --only functions
+```
+
+Cloud Messaging needs no other setup. To try a push without the function, send a test message from Firebase console → Messaging to the device's registration token.
 
 ### 3. Google Books API key
 
