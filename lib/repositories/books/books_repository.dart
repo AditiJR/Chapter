@@ -22,6 +22,9 @@ abstract class BooksRepository {
 
   /// Exact ISBN lookup (used by the barcode scanner). Null if not found.
   Future<Book?> findByIsbn(String isbn);
+
+  /// A short list of well-known books for the Search screen's discover view.
+  Future<List<Book>> popular({int count = 3});
 }
 
 class GoogleBooksRepository implements BooksRepository {
@@ -62,6 +65,17 @@ class GoogleBooksRepository implements BooksRepository {
     if (digits == null) throw BooksException('That is not a valid ISBN.');
     final results = await _query('isbn:$digits', maxResults: 1);
     return results.isEmpty ? null : results.first;
+  }
+
+  @override
+  Future<List<Book>> popular({int count = 3}) async {
+    // Google Books has no "popular" feed, so rank a broad subject by relevance
+    // and keep books that have a cover-worthy title and author.
+    final results = await _query('subject:fiction', maxResults: 20);
+    return results
+        .where((b) => b.author != 'Unknown author')
+        .take(count)
+        .toList();
   }
 
   Future<List<Book>> _query(String q, {int maxResults = 20}) async {

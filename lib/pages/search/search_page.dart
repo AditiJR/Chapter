@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../model/book.dart';
 import '../../navigation/my_navigator_route.dart';
 import '../../repositories/books/books_repository.dart';
-import '../../services/mock.dart';
 import '../../theme/theme.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/book_list_tile.dart';
@@ -35,8 +35,30 @@ class _SearchView extends StatefulWidget {
 
 class _SearchViewState extends State<_SearchView> {
   final _controller = TextEditingController();
-  final _recent = [...mockRecentSearches];
+  static const _recentKey = 'recent_searches';
+  final List<String> _recent = [];
   Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecent();
+  }
+
+  Future<void> _loadRecent() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_recentKey) ?? const [];
+      if (mounted) setState(() => _recent.addAll(saved));
+    } catch (_) {}
+  }
+
+  Future<void> _saveRecent() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_recentKey, _recent);
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -64,10 +86,13 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   void _remember(String query) {
-    _recent
-      ..remove(query)
-      ..insert(0, query);
-    if (_recent.length > 5) _recent.removeLast();
+    setState(() {
+      _recent
+        ..remove(query)
+        ..insert(0, query);
+      if (_recent.length > 5) _recent.removeLast();
+    });
+    _saveRecent();
   }
 
   void _openBook(Book book) =>
@@ -102,8 +127,12 @@ class _SearchViewState extends State<_SearchView> {
               SearchInitial() => _Discover(
                 recent: _recent,
                 onTapRecent: _searchFor,
-                onRemoveRecent: (t) => setState(() => _recent.remove(t)),
-                onTapBook: _searchFor,
+                popular: state.popular,
+                onRemoveRecent: (t) {
+                  setState(() => _recent.remove(t));
+                  _saveRecent();
+                },
+                onTapBook: _openBook,
               ),
               SearchLoading() => const Padding(
                 padding: EdgeInsets.only(top: 48),
@@ -146,15 +175,17 @@ class _SearchViewState extends State<_SearchView> {
 class _Discover extends StatelessWidget {
   const _Discover({
     required this.recent,
+    required this.popular,
     required this.onTapRecent,
     required this.onRemoveRecent,
     required this.onTapBook,
   });
 
   final List<String> recent;
+  final List<Book> popular;
   final ValueChanged<String> onTapRecent;
   final ValueChanged<String> onRemoveRecent;
-  final ValueChanged<String> onTapBook;
+  final ValueChanged<Book> onTapBook;
 
   @override
   Widget build(BuildContext context) {
@@ -207,28 +238,30 @@ class _Discover extends StatelessWidget {
             ),
           const SizedBox(height: 14),
         ],
-        Text(
-          'Popular with readers',
-          style: ChapterText.titleMedium.copyWith(
-            color: ChapterColors.onSurfaceVariant,
+        if (popular.isNotEmpty) ...[
+          Text(
+            'Popular with readers',
+            style: ChapterText.titleMedium.copyWith(
+              color: ChapterColors.onSurfaceVariant,
+            ),
           ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            for (var i = 0; i < mockPopularBooks.length; i++) ...[
-              if (i > 0) const SizedBox(width: 12),
-              GestureDetector(
-                onTap: () => onTapBook(mockPopularBooks[i].$1.title),
-                child: BookCover(
-                  color: mockPopularBooks[i].$1.coverColor,
-                  title: mockPopularBooks[i].$2,
-                  author: mockPopularBooks[i].$3,
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              for (var i = 0; i < popular.length; i++) ...[
+                if (i > 0) const SizedBox(width: 12),
+                GestureDetector(
+                  onTap: () => onTapBook(popular[i]),
+                  child: BookCover(
+                    color: popular[i].coverColor,
+                    title: popular[i].title,
+                    author: popular[i].author,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }

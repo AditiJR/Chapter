@@ -4,7 +4,12 @@ part of 'search_cubit.dart';
 sealed class SearchState {}
 
 /// Nothing searched yet (shows recent searches and popular books).
-final class SearchInitial extends SearchState {}
+final class SearchInitial extends SearchState {
+  SearchInitial({this.popular = const []});
+
+  /// Empty until loaded, or if loading failed.
+  final List<Book> popular;
+}
 
 final class SearchLoading extends SearchState {}
 

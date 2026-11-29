@@ -6,15 +6,13 @@ A book logging app built in Flutter, implemented from the "Chapter - Book loggin
 
 - **Auth:** email/password and Google sign-in (Firebase Authentication), sign up, password reset, and a permissions screen for camera and notifications.
 - **Library:** shelves, a currently-reading card, recently added books, and a shelf detail page. Your library is stored in Cloud Firestore, so it follows your account.
-- **Scan and search:** a live camera barcode scanner (EAN-13 ISBNs), a "Find a book" sheet for typing a title or ISBN, and search. Books come from the Google Books API.
+- **Scan and search:** a live camera barcode scanner (EAN-13 ISBNs), a "Find a book" sheet for typing a title or ISBN, and search. Books come from the Google Books API. "Popular with readers" is a relevance-ranked fiction query, and recent searches are saved on the device.
 - **Book details:** move a book to a shelf, edit tags, pin it to your Top 5, or remove it.
 - **Messaging:** real-time in-app chat between signed-in users, stored in Firestore.
 - **Friends:** find readers, follow and unfollow, an activity feed of books the people you follow shelved, and live reader profiles (Top 5, shelves, follower counts). Stored in Firestore.
 - **Notifications:** new followers and new messages arrive in the Notifications screen and as an in-app banner while the app is open, with an unread badge on the bell.
 - **Push notifications:** Firebase Cloud Messaging (Android). Messages from the Firebase console arrive as pushes; the app does not send pushes itself, since that needs a server (Cloud Functions).
 - **Profile:** edit your name, username and bio, which are saved to Firestore.
-
-The only sample data left is the Popular books and Recent searches lists on the Search screen.
 
 ## Tech
 
@@ -37,7 +35,7 @@ lib/
   navigation/     enhanced-enum routes (MyNavigatorRoute) and router.dart
   pages/          one folder per screen, with a views/ subfolder for its sheets
   repositories/   Firebase auth, Firestore library/users/chat, Google Books
-  services/       notification service, sample data
+  services/       notification service
   theme/          colors and text styles from the Figma tokens
   widgets/        shared components
 assets/
