@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../blocs/authentication/authentication_bloc.dart';
-
 import '../../navigation/my_navigator_route.dart';
+import '../../repositories/authentication/authentication_repository.dart';
 import '../../theme/theme.dart';
 import '../../widgets/chapter_dialog.dart';
 import '../../widgets/chapter_top_bar.dart';
@@ -18,9 +18,22 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool _followers = true;
-  bool _messages = true;
-  bool _activity = false;
+  Future<void> _resetPassword(String email) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final auth = context.read<AuthenticationRepository>();
+    String message;
+    try {
+      await auth.sendPasswordReset(email: email);
+      message = 'Password reset link sent to $email.';
+    } on AuthException catch (e) {
+      message = e.message;
+    } catch (_) {
+      message = 'Something went wrong. Try again.';
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
   Future<void> _signOut() async {
     final confirmed = await showChapterDialog<bool>(
@@ -75,25 +88,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     label: 'Email',
                     value: _maskEmail(user?.email ?? ''),
                   ),
-                  const _Row(icon: 'assets/icons/lock.svg', label: 'Password'),
-                  const _GroupTitle('Notifications'),
-                  _ToggleRow(
-                    icon: 'assets/icons/user_plus_row.svg',
-                    label: 'New followers',
-                    value: _followers,
-                    onChanged: (v) => setState(() => _followers = v),
-                  ),
-                  _ToggleRow(
-                    icon: 'assets/icons/message_row.svg',
-                    label: 'Messages',
-                    value: _messages,
-                    onChanged: (v) => setState(() => _messages = v),
-                  ),
-                  _ToggleRow(
-                    icon: 'assets/icons/bell_row.svg',
-                    label: 'Friend activity',
-                    value: _activity,
-                    onChanged: (v) => setState(() => _activity = v),
+                  _Row(
+                    icon: 'assets/icons/lock.svg',
+                    label: 'Password',
+                    onTap: user == null || user.email.isEmpty
+                        ? null
+                        : () => _resetPassword(user.email),
                   ),
                   const _GroupTitle('Chapter Premium'),
                   _Row(
@@ -209,51 +209,6 @@ class _Row extends StatelessWidget {
               'assets/icons/chevron_right.svg',
               width: 20,
               height: 20,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToggleRow extends StatelessWidget {
-  const _ToggleRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String icon;
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onChanged(!value),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        child: Row(
-          children: [
-            SvgPicture.asset(icon, width: 24, height: 24),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                label,
-                style: ChapterText.bodyLarge.copyWith(
-                  color: ChapterColors.onSurface,
-                ),
-              ),
-            ),
-            SvgPicture.asset(
-              value
-                  ? 'assets/icons/switch_on.svg'
-                  : 'assets/icons/switch_off.svg',
-              width: 52,
-              height: 32,
             ),
           ],
         ),

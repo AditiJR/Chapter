@@ -1,9 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../model/book.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/chapter_bottom_sheet.dart';
+
+/// Store search for the book: by ISBN when known, else by title and author.
+Uri _bookshopUrl(Book book) =>
+    Uri.https('bookshop.org', '/search', {'keywords': _term(book)});
+
+Uri _amazonUrl(Book book) =>
+    Uri.https('www.amazon.com', '/s', {'k': _term(book), 'i': 'stripbooks'});
+
+String _term(Book book) => (book.isbn?.isNotEmpty ?? false)
+    ? book.isbn!
+    : '${book.title} ${book.author}';
+
+Future<void> _open(BuildContext context, Uri url) async {
+  final messenger = ScaffoldMessenger.of(context);
+  var ok = false;
+  try {
+    ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+  if (!ok) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text("Couldn't open the store.")));
+  }
+}
 
 Future<void> showBuySheet(BuildContext context, Book book) {
   return showChapterSheet<void>(
@@ -14,20 +39,20 @@ Future<void> showBuySheet(BuildContext context, Book book) {
       children: [
         Text('Buy ${book.title}', style: ChapterText.titleLarge),
         const SizedBox(height: 8),
-        const _StoreRow(
+        _StoreRow(
           letter: 'B',
           color: ChapterColors.primary,
           name: 'Bookshop.org',
           caption: 'Supports independent bookstores',
-          price: r'$16.99',
+          onTap: () => _open(context, _bookshopUrl(book)),
         ),
         const SizedBox(height: 8),
-        const _StoreRow(
+        _StoreRow(
           letter: 'A',
           color: ChapterColors.secondary,
           name: 'Amazon',
           caption: 'Fast delivery',
-          price: r'$14.20',
+          onTap: () => _open(context, _amazonUrl(book)),
         ),
         const SizedBox(height: 8),
         SizedBox(
@@ -51,14 +76,14 @@ class _StoreRow extends StatelessWidget {
     required this.color,
     required this.name,
     required this.caption,
-    required this.price,
+    required this.onTap,
   });
 
   final String letter;
   final Color color;
   final String name;
   final String caption;
-  final String price;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +92,7 @@ class _StoreRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () {},
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -101,13 +126,6 @@ class _StoreRow extends StatelessWidget {
                       style: ChapterText.bodySmall,
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              Text(
-                price,
-                style: ChapterText.titleMedium.copyWith(
-                  color: ChapterColors.primary,
                 ),
               ),
               const SizedBox(width: 14),
