@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../blocs/authentication/authentication_bloc.dart';
 import '../../navigation/my_navigator_route.dart';
+import '../../repositories/users/user_repository.dart';
 import '../../theme/theme.dart';
 import '../../widgets/chapter_button.dart';
 import '../../widgets/chapter_dialog.dart';
+import '../../widgets/premium_builder.dart';
 
 enum _Plan {
   monthly('Monthly', 'Cancel anytime', r'$4.99/mo', r'$4.99/month'),
@@ -30,11 +34,30 @@ class _PremiumPageState extends State<PremiumPage> {
 
   static const _features = [
     'Custom shelf cover art',
-    'Advanced filtering and sorting',
-    'Ad-free experience',
+    'Unlimited custom shelves (free: 5)',
+    'Top 10 instead of Top 5',
+    'Premium badge on your profile',
   ];
 
+  bool _busy = false;
+
   Future<void> _subscribe() async {
+    final users = context.read<UserRepository>();
+    final uid = context.read<AuthenticationBloc>().user?.uid;
+    if (uid == null) return;
+    setState(() => _busy = true);
+    try {
+      await users.setPremium(uid, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('Something went wrong: $e')));
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
     await showChapterDialog<void>(
       context,
       icon: SvgPicture.asset(
@@ -43,7 +66,7 @@ class _PremiumPageState extends State<PremiumPage> {
         height: 28,
       ),
       title: 'Welcome to Premium',
-      body: 'Custom covers, advanced filters and an ad-free experience are now unlocked.',
+      body: 'Custom covers, unlimited shelves, a Top 10 and your badge are now unlocked.',
       actions: [
         DialogAction(
           label: 'Start exploring',
@@ -157,9 +180,14 @@ class _PremiumPageState extends State<PremiumPage> {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               child: Column(
                 children: [
-                  ChapterButton(
-                    label: 'Subscribe for ${_plan.cta}',
-                    onPressed: _subscribe,
+                  PremiumBuilder(
+                    builder: (context, premium) => ChapterButton(
+                      label: premium
+                          ? 'Premium is active'
+                          : 'Subscribe for ${_plan.cta}',
+                      loading: _busy,
+                      onPressed: premium ? null : _subscribe,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   Text(

@@ -16,6 +16,7 @@ import '../../widgets/book_cover.dart';
 import '../../widgets/chapter_avatar.dart';
 import '../../widgets/chapter_button.dart';
 import '../../widgets/chapter_top_bar.dart';
+import '../../widgets/premium_badge.dart';
 import '../../widgets/shelf_card.dart';
 
 /// Another reader's profile, read live from Firestore.
@@ -104,9 +105,18 @@ class _Body extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Center(
-                child: Text(
-                  profile.displayName,
-                  style: ChapterText.headlineMedium,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      profile.displayName,
+                      style: ChapterText.headlineMedium,
+                    ),
+                    if (profile.isPremium) ...[
+                      const SizedBox(width: 8),
+                      const PremiumBadge(size: 24),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: 8),
@@ -221,36 +231,40 @@ class _TopFive extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = books.where((b) => b.topFiveRank != null).toList()
       ..sort((a, b) => a.topFiveRank!.compareTo(b.topFiveRank!));
+    final slots = top.length > 5 ? 10 : 5;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Top 5', style: ChapterText.titleLarge),
+        Text('Top $slots', style: ChapterText.titleLarge),
         const SizedBox(height: 14),
         if (top.isEmpty)
           Text('No Top 5 yet.', style: ChapterText.bodyMedium)
         else
-          Row(
-            children: [
-              for (var i = 0; i < 5; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: AspectRatio(
-                    aspectRatio: 61 / 92,
-                    child: i < top.length
-                        ? LayoutBuilder(
-                            builder: (context, c) => BookCover(
-                              color: top[i].coverColor,
-                              imageUrl: top[i].coverUrl,
-                              width: c.maxWidth,
-                              height: c.maxHeight,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
+          for (var r = 0; r < slots; r += 5) ...[
+            if (r > 0) const SizedBox(height: 8),
+            Row(
+              children: [
+                for (var i = r; i < r + 5; i++) ...[
+                  if (i > r) const SizedBox(width: 8),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 61 / 92,
+                      child: i < top.length
+                          ? LayoutBuilder(
+                              builder: (context, c) => BookCover(
+                                color: top[i].coverColor,
+                                imageUrl: top[i].coverUrl,
+                                width: c.maxWidth,
+                                height: c.maxHeight,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
-          ),
+            ),
+          ],
         const SizedBox(height: 14),
       ],
     );

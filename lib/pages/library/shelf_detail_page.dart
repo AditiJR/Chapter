@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../blocs/authentication/authentication_bloc.dart';
 import '../../blocs/library/library_cubit.dart';
 import '../../navigation/book_navigation.dart';
 import '../../navigation/my_navigator_route.dart';
+import '../../repositories/users/user_repository.dart';
 import '../../theme/theme.dart';
 import '../../utilities/guarded.dart';
 import '../../widgets/book_list_tile.dart';
@@ -26,11 +29,50 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
   static const _all = 'All';
   String _filter = _all;
 
+  /// Premium only: pick a picture from the gallery and use it as the cover.
+  Future<void> _changeCover(String shelfId) async {
+    final cubit = context.read<LibraryCubit>();
+    final users = context.read<UserRepository>();
+    final uid = context.read<AuthenticationBloc>().user?.uid;
+    if (uid == null) return;
+    final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    var premium = false;
+    try {
+      premium = (await users.getProfile(uid))?.isPremium ?? false;
+    } catch (_) {}
+    if (!premium) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Custom shelf covers are Premium.')),
+        );
+      router.push(MyNavigatorRoute.premium.path);
+      return;
+    }
+    if (!mounted) return;
+    await guarded(context, () async {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 600,
+        maxHeight: 400,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      await cubit.setShelfCover(shelfId, await file.readAsBytes());
+    });
+  }
+
   Future<void> _openMenu(LibraryLoaded library) async {
     final shelf = library.shelfById(widget.shelfId);
     if (shelf == null) return;
     final action = await showShelfMenuSheet(context, shelfName: shelf.name);
-    if (!mounted || action != ShelfMenuAction.delete) return;
+    if (!mounted) return;
+    if (action == ShelfMenuAction.changeCover) {
+      await _changeCover(shelf.id);
+      return;
+    }
+    if (action != ShelfMenuAction.delete) return;
 
     if (shelf.isDefault) {
       ScaffoldMessenger.of(context)

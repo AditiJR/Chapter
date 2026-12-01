@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../blocs/library/library_cubit.dart';
 import '../../../theme/theme.dart';
 import '../../../utilities/guarded.dart';
+import '../../../utilities/premium.dart';
 import '../../../widgets/chapter_bottom_sheet.dart';
 import '../../../widgets/chapter_button.dart';
 import '../../library/views/new_shelf_sheet.dart';
@@ -36,6 +37,7 @@ class _MoveToShelfSheetState extends State<_MoveToShelfSheet> {
 
   Future<void> _newShelf() async {
     final cubit = context.read<LibraryCubit>();
+    if (!await canCreateShelf(context) || !mounted) return;
     final name = await showNewShelfSheet(context);
     if (name == null || name.isEmpty || !mounted) return;
     await guarded(context, () => cubit.createShelf(name));

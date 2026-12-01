@@ -12,6 +12,7 @@ class UserProfile {
     required this.username,
     this.bio = '',
     this.photo,
+    this.isPremium = false,
   });
 
   final String uid;
@@ -21,6 +22,9 @@ class UserProfile {
 
   /// Small JPEG of the user's display photo, if they set one.
   final Uint8List? photo;
+
+  /// Whether this user has (mock-)subscribed to Chapter Premium.
+  final bool isPremium;
 
   String get handle => '@$username';
 
@@ -42,6 +46,7 @@ class UserProfile {
       username: (data['username'] as String?) ?? name.toLowerCase(),
       bio: (data['bio'] as String?) ?? '',
       photo: (data['photo'] as Blob?)?.bytes,
+      isPremium: (data['isPremium'] as bool?) ?? false,
     );
   }
 
@@ -58,5 +63,6 @@ class UserProfile {
         username: username ?? this.username,
         bio: bio ?? this.bio,
         photo: photo,
+        isPremium: isPremium,
       );
 }

@@ -4,6 +4,7 @@ import '../model/friend.dart';
 import '../model/user_profile.dart';
 import '../theme/theme.dart';
 import 'chapter_avatar.dart';
+import 'premium_badge.dart';
 
 /// Avatar + name/handle + Follow toggle for a real user.
 class UserRow extends StatelessWidget {
@@ -39,11 +40,21 @@ class UserRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    profile.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ChapterText.titleMedium,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          profile.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ChapterText.titleMedium,
+                        ),
+                      ),
+                      if (profile.isPremium) ...[
+                        const SizedBox(width: 6),
+                        const PremiumBadge(size: 18),
+                      ],
+                    ],
                   ),
                   Text(profile.handle, style: ChapterText.bodySmall),
                 ],

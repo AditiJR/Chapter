@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../model/book.dart';
 import '../../blocs/library/library_cubit.dart';
 import '../../utilities/guarded.dart';
+import '../../utilities/premium.dart';
 import '../../theme/theme.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/chapter_button.dart';
@@ -19,11 +20,19 @@ class EditTopFivePage extends StatefulWidget {
 }
 
 class _EditTopFivePageState extends State<EditTopFivePage> {
-  static const _maxBooks = 5;
+  int _maxBooks = freeTopBooks;
 
   /// Working copy of the Top 5, edited locally and saved with the button.
   late final List<Book> _pinned = _initialPinned();
   late final List<Book> _candidates = _initialCandidates();
+
+  @override
+  void initState() {
+    super.initState();
+    topLimitNow(context).then((limit) {
+      if (mounted) setState(() => _maxBooks = limit);
+    });
+  }
 
   List<Book> _initialPinned() {
     final state = context.read<LibraryCubit>().state;
@@ -47,7 +56,15 @@ class _EditTopFivePageState extends State<EditTopFivePage> {
   }
 
   void _add(Book book) {
-    if (_pinned.length >= _maxBooks) return;
+    if (_pinned.length >= _maxBooks) {
+      if (_maxBooks < premiumTopBooks) {
+        showUpgradePrompt(
+          context,
+          'Your Top $_maxBooks is full. Premium lets you pick 10.',
+        );
+      }
+      return;
+    }
     setState(() {
       _pinned.add(book);
       _candidates.remove(book);
@@ -67,13 +84,13 @@ class _EditTopFivePageState extends State<EditTopFivePage> {
       body: SafeArea(
         child: Column(
           children: [
-            const ChapterTopBar(title: 'Edit top 5'),
+            ChapterTopBar(title: 'Edit top $_maxBooks'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
                   Text(
-                    'Pick up to 5 books that say the most about your taste.',
+                    'Pick up to $_maxBooks books that say the most about your taste.',
                     style: ChapterText.bodyMedium,
                   ),
                   const SizedBox(height: 10),
@@ -138,7 +155,10 @@ class _EditTopFivePageState extends State<EditTopFivePage> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: ChapterButton(label: 'Save top 5', onPressed: _save),
+              child: ChapterButton(
+                label: 'Save top $_maxBooks',
+                onPressed: _save,
+              ),
             ),
           ],
         ),

@@ -8,6 +8,7 @@ import '../../blocs/library/library_cubit.dart';
 import '../../navigation/my_navigator_route.dart';
 import '../../repositories/library/library_repository.dart';
 import '../../utilities/guarded.dart';
+import '../../utilities/premium.dart';
 import '../../widgets/chapter_top_bar.dart';
 import '../../theme/theme.dart';
 import '../../widgets/book_actions.dart';
@@ -97,12 +98,17 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
       return;
     }
     final cubit = context.read<LibraryCubit>();
+    final limit = await topLimitNow(context);
+    if (!mounted) return;
     var pinned = false;
-    await guarded(context, () async => pinned = await cubit.pinToTopFive(book));
+    await guarded(
+      context,
+      () async => pinned = await cubit.pinToTopFive(book, limit: limit),
+    );
     if (!mounted) return;
     if (pinned) {
       _toast(
-        'Pinned to your Top 5',
+        'Pinned to your Top $limit',
         action: SnackBarAction(
           label: 'View',
           textColor: ChapterColors.primaryContainer,
@@ -110,7 +116,14 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
         ),
       );
     } else {
-      _toast('Your Top 5 is full. Remove one first.');
+      if (limit < premiumTopBooks) {
+        showUpgradePrompt(
+          context,
+          'Your Top $limit is full. Premium lets you pick 10.',
+        );
+      } else {
+        _toast('Your Top $limit is full. Remove one first.');
+      }
     }
   }
 

@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:chapter/blocs/library/library_cubit.dart';
@@ -124,6 +125,13 @@ class _FakeLibrary implements LibraryRepository {
     _shelves.add(Shelf(id: name.toLowerCase(), name: name));
     _push();
   }
+
+  @override
+  Future<void> setShelfCover(
+    String uid,
+    String shelfId,
+    Uint8List? bytes,
+  ) async {}
 
   @override
   Future<void> deleteShelf(String uid, String shelfId) async {

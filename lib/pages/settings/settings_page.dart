@@ -9,6 +9,7 @@ import '../../repositories/authentication/authentication_repository.dart';
 import '../../theme/theme.dart';
 import '../../widgets/chapter_dialog.dart';
 import '../../widgets/chapter_top_bar.dart';
+import '../../widgets/premium_builder.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -96,11 +97,13 @@ class _SettingsPageState extends State<SettingsPage> {
                         : () => _resetPassword(user.email),
                   ),
                   const _GroupTitle('Chapter Premium'),
-                  _Row(
-                    icon: 'assets/icons/crown_row.svg',
-                    label: 'Upgrade to Premium',
-                    value: r'$4.99/mo',
-                    onTap: () => context.push(MyNavigatorRoute.premium.path),
+                  PremiumBuilder(
+                    builder: (context, premium) => _Row(
+                      icon: 'assets/icons/crown_row.svg',
+                      label: premium ? 'Chapter Premium' : 'Upgrade to Premium',
+                      value: premium ? 'Active' : r'$4.99/mo',
+                      onTap: () => context.push(MyNavigatorRoute.premium.path),
+                    ),
                   ),
                 ],
               ),

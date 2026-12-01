@@ -41,12 +41,13 @@ exports.sendNotificationPush = onDocumentWritten(
     await Promise.all(
       devices.docs.map(async (device) => {
         try {
-          await admin.messaging().send({
+          const messageId = await admin.messaging().send({
             token: device.id,
             notification: { title, body },
             data: { type: String(n.type || ""), fromUid: String(n.fromUid || "") },
             android: { priority: "high" },
           });
+          logger.info("push sent", { uid, type: n.type, messageId });
         } catch (err) {
           logger.warn("push failed", device.id, err.code);
           // The app was uninstalled or the ID is stale: stop sending to it.

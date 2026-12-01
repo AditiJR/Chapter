@@ -41,9 +41,9 @@ class NotificationService {
     );
 
     // Listen BEFORE calling register() so registration events are not missed.
+    // The Installation ID from onRegistered is not a valid send target for
+    // the server, so registerDevice() stores the FCM token instead.
     _registrationSubscription ??= _messaging.onRegistered.listen((id) {
-      installationId = id;
-      _onRegistered?.call(id);
       // Only print during development. Treat device identifiers as private.
       if (kDebugMode) debugPrint('Chapter FCM installation ID: $id');
     });
@@ -86,8 +86,14 @@ class NotificationService {
       }
     }
     try {
-      await _messaging.register();
-      // The ID is sent asynchronously to onRegistered (listener above).
+      // The Admin SDK on the server sends to a standard FCM registration
+      // token, not an Installation ID, so store the token for this device.
+      // ignore: deprecated_member_use
+      final token = await _messaging.getToken();
+      if (token != null) {
+        installationId = token;
+        _onRegistered?.call(token);
+      }
     } catch (error) {
       if (kDebugMode) debugPrint('Chapter FCM registration failed: $error');
       rethrow;

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -18,10 +20,13 @@ abstract class LibraryRepository {
   Future<void> setTags(String uid, String bookId, List<String> tags);
   Future<void> removeBook(String uid, String bookId);
 
-  /// Pins exactly [bookIds] (in order, max 5) as the Top 5.
+  /// Pins exactly [bookIds] (in order, max 10) as the Top list.
   Future<void> setTopFive(String uid, List<String> bookIds);
 
   Future<void> createShelf(String uid, String name);
+
+  /// Sets a custom cover picture for a shelf, or clears it when [bytes] is null.
+  Future<void> setShelfCover(String uid, String shelfId, Uint8List? bytes);
 
   /// Deletes a custom shelf; its books move to "To be read".
   Future<void> deleteShelf(String uid, String shelfId);
@@ -77,6 +82,7 @@ class FirestoreLibraryRepository implements LibraryRepository {
                                 ?.millisecondsSinceEpoch ??
                             0) ~/
                         1000),
+            cover: (doc.data()['cover'] as Blob?)?.bytes,
           ),
       ]..sort((a, b) => a.order.compareTo(b.order));
       return shelves;
@@ -162,7 +168,7 @@ class FirestoreLibraryRepository implements LibraryRepository {
 
   @override
   Future<void> setTopFive(String uid, List<String> bookIds) async {
-    final ids = bookIds.take(5).toList();
+    final ids = bookIds.take(10).toList();
     final pinned = await _books(uid)
         .where('topFiveRank', isGreaterThan: 0)
         .get();
@@ -186,6 +192,12 @@ class FirestoreLibraryRepository implements LibraryRepository {
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
+
+  @override
+  Future<void> setShelfCover(String uid, String shelfId, Uint8List? bytes) =>
+      _shelves(uid).doc(shelfId).set({
+        'cover': bytes == null ? FieldValue.delete() : Blob(bytes),
+      }, SetOptions(merge: true));
 
   @override
   Future<void> deleteShelf(String uid, String shelfId) async {

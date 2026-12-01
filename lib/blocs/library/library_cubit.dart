@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
@@ -95,19 +96,23 @@ class LibraryCubit extends Cubit<LibraryState> {
   Future<void> setTopFive(List<String> bookIds) =>
       _library.setTopFive(_requireUid, bookIds);
 
-  /// Pins [book] to the Top 5 if there's room. Returns false when full.
-  Future<bool> pinToTopFive(Book book) async {
+  /// Pins [book] to the Top list if there's room (up to [limit] books).
+  /// Returns false when full.
+  Future<bool> pinToTopFive(Book book, {int limit = 5}) async {
     final s = state;
     if (s is! LibraryLoaded || !book.isInLibrary) return false;
     final ids = [for (final b in s.topFive) b.id!];
     if (ids.contains(book.id)) return true;
-    if (ids.length >= 5) return false;
+    if (ids.length >= limit) return false;
     await setTopFive([...ids, book.id!]);
     return true;
   }
 
   Future<void> createShelf(String name) =>
       _library.createShelf(_requireUid, name);
+
+  Future<void> setShelfCover(String shelfId, Uint8List? bytes) =>
+      _library.setShelfCover(_requireUid, shelfId, bytes);
 
   Future<void> deleteShelf(String shelfId) =>
       _library.deleteShelf(_requireUid, shelfId);

@@ -16,8 +16,11 @@ import '../../theme/theme.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/chapter_button.dart';
 import '../../widgets/circle_icon_button.dart';
+import '../../widgets/premium_badge.dart';
+import '../../widgets/premium_builder.dart';
 import '../../widgets/profile_photo.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/shelf_card.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -62,7 +65,16 @@ class ProfilePage extends StatelessWidget {
                       photo: profile?.photo,
                     ),
                     const SizedBox(height: 6),
-                    Text(name, style: ChapterText.headlineMedium),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(name, style: ChapterText.headlineMedium),
+                        if (profile?.isPremium ?? false) ...[
+                          const SizedBox(width: 8),
+                          const PremiumBadge(size: 24),
+                        ],
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       '$handle · reading since Oct 2026',
@@ -110,101 +122,157 @@ class ProfilePage extends StatelessWidget {
               onPressed: () => context.push(MyNavigatorRoute.editProfile.path),
             ),
             const SizedBox(height: 14),
-            SectionHeader(
-              title: 'Top 5',
-              action: 'Edit',
-              onAction: () => context.push(MyNavigatorRoute.editTopFive.path),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                for (var i = 0; i < 5; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 61 / 92,
-                      child: i < topFive.length
-                          ? GestureDetector(
-                              onTap: () => context.openBook(topFive[i]),
-                              child: LayoutBuilder(
-                                builder: (context, c) => BookCover(
-                                  color: topFive[i].coverColor,
-                                  imageUrl: topFive[i].coverUrl,
-                                  width: c.maxWidth,
-                                  height: c.maxHeight,
-                                ),
-                              ),
-                            )
-                          : DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: ChapterColors.outlineVariant,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
+            PremiumBuilder(
+              builder: (context, premium) {
+                // Two rows of five once the list goes past five (Premium).
+                final slots = premium || topFive.length > 5 ? 10 : 5;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionHeader(
+                      title: 'Top $slots',
+                      action: 'Edit',
+                      onAction: () =>
+                          context.push(MyNavigatorRoute.editTopFive.path),
+                    ),
+                    const SizedBox(height: 14),
+                    for (var r = 0; r < slots; r += 5) ...[
+                      if (r > 0) const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (var i = r; i < r + 5; i++) ...[
+                            if (i > r) const SizedBox(width: 8),
+                            Expanded(
+                              child: AspectRatio(
+                                aspectRatio: 61 / 92,
+                                child: i < topFive.length
+                                    ? GestureDetector(
+                                        onTap: () =>
+                                            context.openBook(topFive[i]),
+                                        child: LayoutBuilder(
+                                          builder: (context, c) => BookCover(
+                                            color: topFive[i].coverColor,
+                                            imageUrl: topFive[i].coverUrl,
+                                            width: c.maxWidth,
+                                            height: c.maxHeight,
+                                          ),
+                                        ),
+                                      )
+                                    : DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: ChapterColors.outlineVariant,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                      ),
                               ),
                             ),
-                    ),
-                  ),
-                ],
-              ],
+                          ],
+                        ],
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: ChapterColors.tertiaryContainer,
-                borderRadius: BorderRadius.circular(20),
+            if (library is LibraryLoaded) ...[
+              const SizedBox(height: 18),
+              SectionHeader(
+                title: 'Shelves',
+                onAction: () => context.go(MyNavigatorRoute.library.path),
               ),
-              child: Row(
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/crown_banner.svg',
-                    width: 28,
-                    height: 28,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Chapter Premium',
-                          style: ChapterText.titleMedium.copyWith(
-                            color: ChapterColors.onTertiaryContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Custom shelf covers, advanced filters, no ads',
-                          style: ChapterText.bodySmall.copyWith(
-                            color: ChapterColors.onTertiaryContainer,
-                          ),
-                        ),
-                      ],
+              const SizedBox(height: 14),
+              for (var i = 0; i < library.shelves.length; i += 2) ...[
+                Row(
+                  children: [
+                    for (var j = i; j < i + 2; j++) ...[
+                      if (j > i) const SizedBox(width: 12),
+                      Expanded(
+                        child: j < library.shelves.length
+                            ? ShelfCard(
+                                name: library.shelves[j].name,
+                                cover: library.shelves[j].cover,
+                                count:
+                                    '${library.booksOn(library.shelves[j].id).length} ${library.booksOn(library.shelves[j].id).length == 1 ? 'book' : 'books'}',
+                                onTap: () => context.go(
+                                  '${MyNavigatorRoute.library.path}/shelf/${Uri.encodeComponent(library.shelves[j].id)}',
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+            ],
+            const SizedBox(height: 14),
+            PremiumBuilder(
+              builder: (context, premium) => Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: ChapterColors.tertiaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      'assets/icons/crown_banner.svg',
+                      width: 28,
+                      height: 28,
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Material(
-                    color: ChapterColors.tertiary,
-                    borderRadius: BorderRadius.circular(18),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => context.push(MyNavigatorRoute.premium.path),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        child: Text(
-                          'Upgrade',
-                          style: ChapterText.labelLarge.copyWith(
-                            color: ChapterColors.onPrimary,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Chapter Premium',
+                            style: ChapterText.titleMedium.copyWith(
+                              color: ChapterColors.onTertiaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            premium
+                                ? 'Premium is active'
+                                : 'Custom covers, unlimited shelves, Top 10',
+                            style: ChapterText.bodySmall.copyWith(
+                              color: ChapterColors.onTertiaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!premium) ...[
+                      const SizedBox(width: 14),
+                      Material(
+                        color: ChapterColors.tertiary,
+                        borderRadius: BorderRadius.circular(18),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () =>
+                              context.push(MyNavigatorRoute.premium.path),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            child: Text(
+                              'Upgrade',
+                              style: ChapterText.labelLarge.copyWith(
+                                color: ChapterColors.onPrimary,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
+                    ],
+                  ],
+                ),
               ),
             ),
           ],

@@ -14,6 +14,7 @@ import '../../navigation/book_navigation.dart';
 import '../../navigation/my_navigator_route.dart';
 import '../../theme/theme.dart';
 import '../../utilities/guarded.dart';
+import '../../utilities/premium.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/book_list_tile.dart';
 import '../../widgets/notification_bell.dart';
@@ -42,37 +43,36 @@ class _LibraryHomePageState extends State<LibraryHomePage> {
     final uid = context.read<AuthenticationBloc>().user?.uid;
     if (uid == null) return;
     // Show a banner when a new notification arrives while the app is open.
-    _sub = context
-        .read<SocialRepository>()
-        .watchNotifications(uid)
-        .listen((items) {
-          final fresh = <AppNotification>[];
-          for (final n in items) {
-            if (n.createdAt == null) continue;
-            final key = '${n.id}@${n.createdAt!.millisecondsSinceEpoch}';
-            if (_seen.add(key) && !_first && !n.read) fresh.add(n);
-          }
-          _first = false;
-          if (mounted) {
-            setState(() => _unread = items.where((n) => !n.read).length);
-          }
-          if (fresh.isNotEmpty && mounted) {
-            final n = fresh.first;
-            showPushBanner(
-              context,
-              sender: n.fromName,
-              message: n.type == NotificationType.follow
-                  ? 'started following you'
-                  : n.body,
-              onTap: () => n.type == NotificationType.message
-                  ? context.push(
-                      '/chat/${Uri.encodeComponent(n.fromUid)}',
-                      extra: n.fromName,
-                    )
-                  : context.push('/friend/${n.fromUid}'),
-            );
-          }
-        }, onError: (_) {});
+    _sub = context.read<SocialRepository>().watchNotifications(uid).listen((
+      items,
+    ) {
+      final fresh = <AppNotification>[];
+      for (final n in items) {
+        if (n.createdAt == null) continue;
+        final key = '${n.id}@${n.createdAt!.millisecondsSinceEpoch}';
+        if (_seen.add(key) && !_first && !n.read) fresh.add(n);
+      }
+      _first = false;
+      if (mounted) {
+        setState(() => _unread = items.where((n) => !n.read).length);
+      }
+      if (fresh.isNotEmpty && mounted) {
+        final n = fresh.first;
+        showPushBanner(
+          context,
+          sender: n.fromName,
+          message: n.type == NotificationType.follow
+              ? 'started following you'
+              : n.body,
+          onTap: () => n.type == NotificationType.message
+              ? context.push(
+                  '/chat/${Uri.encodeComponent(n.fromUid)}',
+                  extra: n.fromName,
+                )
+              : context.push('/friend/${n.fromUid}'),
+        );
+      }
+    }, onError: (_) {});
   }
 
   @override
@@ -152,6 +152,9 @@ class _LibraryHomePageState extends State<LibraryHomePage> {
                   action: 'New shelf',
                   onAction: () async {
                     final cubit = context.read<LibraryCubit>();
+                    if (!await canCreateShelf(context) || !context.mounted) {
+                      return;
+                    }
                     final shelfName = await showNewShelfSheet(context);
                     if (shelfName == null || shelfName.isEmpty) return;
                     if (!context.mounted) return;
@@ -168,6 +171,7 @@ class _LibraryHomePageState extends State<LibraryHomePage> {
                           child: j < shelves.length
                               ? ShelfCard(
                                   name: shelves[j].name,
+                                  cover: shelves[j].cover,
                                   count: _countLabel(
                                     library.booksOn(shelves[j].id).length,
                                   ),
